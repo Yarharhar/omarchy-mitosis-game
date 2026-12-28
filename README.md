@@ -1,8 +1,12 @@
 # Mitosis
 
+![A cell enclosed, then split](media/demo.gif)
+
+The same clip as a video, which is the one to post: [media/demo.mp4](media/demo.mp4).
+
 Enclose bouncing cells. A cell that touches your line before you close it costs a life. A lone capture splits in two and takes the shape of the loop that caught it. Trap several cores in one loop and they do not divide.
 
-A game for [Game Vibes](https://omarchy.org).
+A game for [Game Vibes](https://omarchy.org). Open the page with `#demo=1` to watch that capture play itself.
 
 ## Install
 

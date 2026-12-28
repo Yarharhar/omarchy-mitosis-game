@@ -137,6 +137,7 @@ const saved = {
 
 // Seeded randomness, so #seed=1 plays the same round on every run.
 const FIXED_SEED = launchParam('seed') !== null;
+const DEMO = launchParam('demo') === '1';
 let _seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
 function random() {
   _seed = (_seed + 0x6d2b79f5) >>> 0;
@@ -2343,7 +2344,60 @@ function updateMitosisStep(dt) {
 }
 
 // --- Fixed-Step Simulation ---
+let demo = null;
+
+function beginDemo() {
+  const b = activeBalls[0];
+  if (!b) return;
+  b.x = -0.3;
+  b.z = 0.15;
+  b.vx = 0.85;
+  b.vz = 0.5;
+  b.group.position.set(b.x, 0, b.z);
+  demo = { phase: 'watch', t: 0, acc: 0 };
+}
+
+function tickDemo(dt) {
+  if (!demo || mitosis.active) return;
+  demo.t += dt;
+  if (demo.phase === 'watch' && demo.t >= 0.85) {
+    const b = activeBalls.find(c => !c.captured);
+    if (!b) { demo = null; return; }
+    const R = 3.2, steps = 56;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = -Math.PI / 2 + (i / steps) * Math.PI * 2;
+      pts.push({
+        x: clamp(b.x + Math.cos(a) * R, -HX + 0.4, HX - 0.4),
+        z: clamp(b.z + Math.sin(a) * R, -HZ + 0.4, HZ - 0.4),
+      });
+    }
+    pts.push({ x: pts[0].x, z: pts[0].z });
+    demo.pts = pts;
+    demo.i = 0;
+    demo.acc = 0;
+    demo.phase = 'draw';
+    demo.t = 0;
+    mouseHeld = true;
+    pointerQueue.push({ type: 'down', x: pts[0].x, z: pts[0].z });
+  } else if (demo.phase === 'draw') {
+    demo.acc += dt;
+    const step = 1.15 / demo.pts.length;
+    while (demo.acc >= step && demo.i < demo.pts.length && !mitosis.active) {
+      demo.acc -= step;
+      const p = demo.pts[demo.i++];
+      pointerQueue.push({ type: 'move', x: p.x, z: p.z });
+    }
+    if (demo.i >= demo.pts.length || mitosis.active) {
+      mouseHeld = false;
+      pointerQueue.push({ type: 'up' });
+      demo.phase = 'done';
+    }
+  }
+}
+
 function update(dt) {
+  if (DEMO) tickDemo(dt);
   if (hitCooldown > 0) hitCooldown = Math.max(0, hitCooldown - dt);
 
   if (mitosis.active) {
@@ -2871,12 +2925,13 @@ function startRound() {
   _stepClicks.clear();
   show('playing');
   sound(440, 0.12, 'square', 880);
+  if (DEMO) beginDemo();
 }
 
 function endRound(won, { title, detail } = {}) {
   if (state !== 'playing') return;
   // A first round that scored nothing sets no best worth cheering.
-  const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
+  const isBest = !DEMO && (BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0));
   if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
   $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
   $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
@@ -2938,6 +2993,7 @@ function frame() {
 build();
 if (typeof resized === 'function') resized();
 reset();
+if (DEMO) startRound();
 renderer.setAnimationLoop(frame);
 </script>
 </body>
