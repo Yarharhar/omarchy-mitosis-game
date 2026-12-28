@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" rx="56" fill="#162338"/>
+  <!-- Dividing figure-8 cell membrane undergoing mitosis -->
+  <path d="M 86 68 C 108 68 118 96 128 96 C 138 96 148 68 170 68 C 204 68 228 95 228 128 C 228 161 204 188 170 188 C 148 188 138 160 128 160 C 118 160 108 188 86 188 C 52 188 28 161 28 128 C 28 95 52 68 86 68 Z"
+        fill="none" stroke="#2dd4bf" stroke-width="18" stroke-linejoin="round"/>
+  <!-- Twin daughter nuclei -->
+  <circle cx="84" cy="128" r="24" fill="#ecfdf5"/>
+  <circle cx="172" cy="128" r="24" fill="#ecfdf5"/>
+</svg>
