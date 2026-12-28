@@ -1,6 +1,6 @@
 # Mitosis
 
-![A cell enclosed, then split](media/demo.gif)
+![A triangle capture, then two triangular cells](media/demo.gif)
 
 The same clip as a video, which is the one to post: [media/demo.mp4](media/demo.mp4).
 

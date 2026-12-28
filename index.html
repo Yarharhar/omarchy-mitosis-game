@@ -2351,8 +2351,8 @@ function beginDemo() {
   if (!b) return;
   b.x = -0.3;
   b.z = 0.15;
-  b.vx = 0.85;
-  b.vz = 0.5;
+  b.vx = 0.35;
+  b.vz = 0.22;
   b.group.position.set(b.x, 0, b.z);
   demo = { phase: 'watch', t: 0, acc: 0 };
 }
@@ -2363,14 +2363,22 @@ function tickDemo(dt) {
   if (demo.phase === 'watch' && demo.t >= 0.85) {
     const b = activeBalls.find(c => !c.captured);
     if (!b) { demo = null; return; }
-    const R = 3.2, steps = 56;
+    const R = 4.2;
+    const corners = [0, 1, 2].map(i => {
+      const a = -Math.PI / 2 + i * (Math.PI * 2 / 3);
+      return {
+        x: clamp(b.x + Math.cos(a) * R, -HX + 0.6, HX - 0.6),
+        z: clamp(b.z + Math.sin(a) * R, -HZ + 0.6, HZ - 0.6),
+      };
+    });
     const pts = [];
-    for (let i = 0; i <= steps; i++) {
-      const a = -Math.PI / 2 + (i / steps) * Math.PI * 2;
-      pts.push({
-        x: clamp(b.x + Math.cos(a) * R, -HX + 0.4, HX - 0.4),
-        z: clamp(b.z + Math.sin(a) * R, -HZ + 0.4, HZ - 0.4),
-      });
+    const perSide = 22;
+    for (let s = 0; s < 3; s++) {
+      const a = corners[s], c = corners[(s + 1) % 3];
+      for (let i = 0; i < perSide; i++) {
+        const f = i / perSide;
+        pts.push({ x: a.x + (c.x - a.x) * f, z: a.z + (c.z - a.z) * f });
+      }
     }
     pts.push({ x: pts[0].x, z: pts[0].z });
     demo.pts = pts;
@@ -2382,7 +2390,7 @@ function tickDemo(dt) {
     pointerQueue.push({ type: 'down', x: pts[0].x, z: pts[0].z });
   } else if (demo.phase === 'draw') {
     demo.acc += dt;
-    const step = 1.15 / demo.pts.length;
+    const step = 1.35 / demo.pts.length;
     while (demo.acc >= step && demo.i < demo.pts.length && !mitosis.active) {
       demo.acc -= step;
       const p = demo.pts[demo.i++];
